@@ -7,7 +7,7 @@ Mevcut web panelinin ortak arşivli sürümü. Filtreler, kanal/reklamveren/mark
 Uygulamanın tamamı Render'da çalışır: tek bir Node web servisi ve kalıcı disk. Arşiv, anlık görüntüler, kullanıcılar ve denetim kaydı bu diskte (`/var/data`) durur. Başka bir barındırma, veritabanı veya depolama (Vercel, Supabase, GitHub Pages) gerekmez.
 
 1. **Depo:** Kod bu GitHub deposundadır (Private). Render'ın dağıtacağı dal, uygulamanın bu sürümünü içermelidir. ADEX dosyalarını, şifreleri ve anahtarları depoya koyma; `.gitignore` `*.xlsx` ve `.env`'i dışlar.
-2. **Blueprint:** Render Dashboard → **New → Blueprint** → bu depoyu bağla ve dalı seç. `render.yaml` şunları kurar: Node 24, **Pro** plan web servisi, 1 GB kalıcı disk, sağlık kontrolü (`/healthz`) ve ayarlar (`NODE_OPTIONS`, `RETENTION_DAYS`, `SNAPSHOT_KEEP`). Mevcut bir servisi bağlıyorsan planın ve ortam değişkenlerinin Blueprint ile eşleştiğini kontrol et. Ekrandaki güncel bedeli onaylamadan önce oku.
+2. **Blueprint:** Render Dashboard → **New → Blueprint** → bu depoyu bağla ve dalı seç. `render.yaml` şunları kurar: Node 24, **Standard** plan web servisi, 1 GB kalıcı disk, sağlık kontrolü (`/healthz`) ve ayarlar (`NODE_OPTIONS`, `RETENTION_DAYS`, `SNAPSHOT_KEEP`). Mevcut bir servisi bağlıyorsan planın ve ortam değişkenlerinin Blueprint ile eşleştiğini kontrol et. Ekrandaki güncel bedeli onaylamadan önce oku.
 3. **Gizli değerler:** Render sorduğunda iki farklı, rastgele, en az 20 karakterli değer gir: `ADMIN_PASSWORD` (acil durum süper-yönetici hesabı) ve `INGEST_TOKEN` (Windows otomatik aktarımı). Bunları depoya yazma; yalnızca Render'da dururlar.
 4. **İlk giriş:** Dağıtım bitince `https://<servis-adı>.onrender.com/login` adresini aç. Kullanıcı adı **admin**, şifre `ADMIN_PASSWORD` (süper-yönetici). Hemen **Kullanıcılar** ekranından her kişi için ayrı hesap aç ve günlük kullanımı onlara bırak; rolleri aşağıdaki tabloya göre ver. İlk süper-yönetici kişi hesabını (örn. e-posta adresinle) bu ekrandan oluştur; hesaplar depoda tutulmaz, canlı sistemde oluşturulur.
 5. **Ayarlar:** Ayarlar ekranındaki *Beklenen kanallar* alanını doldur (örnek yazı alanın içindedir).
@@ -280,7 +280,7 @@ Arşiv kendiliğinden silinmez; temizlik her zaman yöneticinin onayıyla yapıl
 
 Tarayıcı tarafı değişmedi: 1 yıllık arşivde tarayıcı yaklaşık 1,5 GB bellek kullanır ve her açılışta 22 MB iner.
 
-**Render planı:** `render.yaml` **Pro** plan (4 GB RAM) ve `NODE_OPTIONS=--max-old-space-size=3072` ile gelir. Bu planda 3 yıla kadar geçmiş bellekte tutulabilir; 6 aylık varsayılan saklama süresiyle rahat bir marj kalır. 512 MB'lık Starter'da 90 günden uzun geçmiş sunucuyu çökertebilir (`--heap=384` ile ölçüldü).
+**Render planı:** `render.yaml` **Standard** plan (2 GB RAM) ve `NODE_OPTIONS=--max-old-space-size=1536` ile gelir. Canlıda 485 bin satırlık arşivde bellek ~0,5 GB'tır (Render Metrics, iki haftalık); yükleme tepesi ölçüme göre ~1 GB'ı geçmez. Saklama süresi uzatılıp arşiv 1 yılı (≈1,3 milyon satır) aşacaksa **Pro**'ya (4 GB, `--max-old-space-size=3072`) çıkın. 512 MB'lık Starter'da 90 günden uzun geçmiş sunucuyu çökertebilir (`--heap=384` ile ölçüldü). Plan değişikliği için Dashboard'da *Settings → Instance Type* de kullanılabilir; disk ve veri korunur.
 
 ## Yerel çalıştırma
 
