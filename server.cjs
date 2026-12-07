@@ -395,6 +395,19 @@ http.createServer(async(req,res)=>{
       auth.audit('summary-test',ctx,{ok:true,to});
       return send(res,200,{ok:true,to,day:s.day});
     }
+    if(route==='/api/summary-resend'&&method==='POST') {   // Super-yonetici: bugunku ozeti e-postasi olan TUM kullanicilara yeniden gonderir
+      need(2); panel(req);
+      const t=istanbulNow(summaryNow()),list=auth.recipients(['viewer','admin','superadmin']);
+      if(!mail.enabled) throw bad('E-posta bildirimi kapalı; önce e-posta ayarlarını tamamlayın.');
+      if(!list.length) throw bad('E-postası tanımlı kullanıcı yok.');
+      if(url.searchParams.get('dry')==='1') return send(res,200,{dry:true,recipients:list.length,day:t.yesterday,start:t.start});
+      const s=summaryText(t),failed=[];
+      for(const to of list) { try { await mail.sendNow(to,s.subject,s.text,s.html,s.images); } catch(err) { failed.push(to+': '+String(err.message).slice(0,120)); } }
+      auth.audit('summary-resend',ctx,{recipients:list.length,sent:list.length-failed.length,failed,date:t.yesterday});
+      if(failed.length===list.length) throw bad('E-posta gönderilemedi: '+failed[0],502);
+      if(summaryState.last!==t.date) { summaryState.last=t.date; saveSummaryState(); }   // zamanlanmis gonderim ayrica tekrar gondermesin
+      return send(res,200,{ok:true,sent:list.length-failed.length,total:list.length,failed,day:s.day});
+    }
     if(route==='/api/summary-preview'&&method==='GET') {
       need(2);
       const s=summaryText(istanbulNow(summaryNow()));

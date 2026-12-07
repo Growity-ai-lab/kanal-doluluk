@@ -173,6 +173,15 @@ function seed(dir) {
     assert.equal(sj.sent, sj.total);assert.ok(sj.total >= 1);
     const got = fake.mails.slice(before).map(x => x.to).sort();
     assert.equal(got.length, sj.total);assert.ok(got.includes('super@example.com'));assert.ok(!got.includes('ekip@example.com') && !got.includes('yonetici@example.com'));
+    // herkese yeniden gonder: yalniz Super-yonetici; onay oncesi alici sayisi (dry), sonra e-postasi olan herkese
+    const rs = (c, q = '') => fetch(base + '/api/summary-resend' + q, { method: 'POST', headers: { Cookie: c, 'X-Panel-Request': '1' }, body: '{}' });
+    assert.equal((await rs(await login('yonetici'))).status, 403);assert.equal((await rs(await login('ekip@example.com'))).status, 403);
+    const b2 = fake.mails.length, dry = await (await rs(sc, '?dry=1')).json();
+    assert.equal(dry.dry, true);assert.ok(dry.recipients >= 3);assert.equal(fake.mails.length, b2, 'dry gonderim yapmamali');
+    const ra = await rs(sc);assert.equal(ra.status, 200);const rj = await ra.json();
+    assert.equal(rj.sent, rj.total);assert.equal(rj.total, dry.recipients);
+    const all = fake.mails.slice(b2).map(x => x.to);assert.equal(all.length, dry.recipients);assert.ok(all.includes('ekip@example.com') && all.includes('yonetici.kisi@example.com') && all.includes('super@example.com'));
+    assert.ok(fs.readFileSync(path.join(dir, 'audit.log'), 'utf8').split('\n').filter(Boolean).map(JSON.parse).some(e => e.event === 'summary-resend'));
     const info = await (await fetch(base + '/api/users', { headers: { Cookie: await login('super@example.com') } })).json();
     assert.deepEqual(info.mail.summary, { enabled: true, time: '11:00', days: [1, 2, 3, 4, 5] });
     await stop();

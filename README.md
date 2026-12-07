@@ -60,6 +60,8 @@ Eski sürüm (React/Vite) Vercel'de, verisi Supabase'te çalışıyordu. Yeni s�
 
 **Reklam payı (Reklamverenler / Markalar / Sektörler):** Bu görünümlerde **kanal dağılımı** tablosu (ilk 12) ve **pay değişimi** (önceki döneme göre en çok pay kazanan / kaybeden 5'er varlık) bulunur. Hücre değeri iki biçimde seçilebilir: *kanal içi pay* (reklamverenin o kanalın reklam süresindeki payı) veya *dağılım* (reklamverenin kendi süresinin kanallara bölünmesi). Pay %10'un altında 1 ondalıkla (%4,4), üstünde tam sayı gösterilir. Excel'de aynı veriyle **Kanal dağılımı** sayfası (ilk 30) eklenir.
 
+**Kanal × marka detayı:** Kanal dağılımı tablosunun üstündeki denetimlerle tablo genişletilir: **Ara** kutusu (marka / reklamveren / sektör adının bir bölümünü yazın; arama tüm kayıtlarda yapılır, yalnız ilk 12'de değil), **Kanal sütunları** (7 ana kanal + Diğer, **Tüm kanallar** ya da tek bir kanal; tek kanal seçilince satırlar o kanalda en çok reklam süresi olandan başlayarak sıralanır) ve **Satır sayısı** (12 / 30 / 100 / Tümü). Tablo kaydırılabilir; Excel dışa aktarımındaki "Kanal dağılımı" sayfası değişmedi (ilk 30, ana kanallar).
+
 **Reklamveren / Marka / Sektör görünümleri yalnızca GRP ve GRPxSEC gösterir:** doluluk kartı, doluluk grafiği, karşılaştırmadaki doluluk kartı ve saatlik doluluk seçeneği bu görünümlerde yoktur; trend grafiği GRP'nin dönemsel değişimini gösterir, sonuç tablosu GRP'ye göre sıralanır. Kanal dağılımı (pay) tablosu ve Excel dışa aktarımı değişmedi.
 
 **Boş kapasite:** sayfanın altındaki Boş Kapasite bölümü kaldırıldı; hesaplama Excel dışa aktarımındaki **Boş kapasite** sayfasında (Kanallar görünümü) duruyor.
@@ -217,6 +219,8 @@ E-posta **grafikli HTML** olarak gelir (KPI kartları ve fark etiketleri, 7 ana 
 - **Dünün verisi yüklenmemişse** e-posta bunu açıkça yazar ("DİKKAT: Dün için arşivde veri yok") ve verisi olan son günü özetler. Pazartesi günkü özet Pazar gününü kapsar.
 
 Zamanlama: sunucu her dakika kontrol eder; özet o gün bir kez gönderilir (durum `summary-state.json` içinde saklanır, yeniden başlatma tekrar göndermez). Sunucu 11:00'da kapalıysa, açıldığında **3 saat içinde** yetişir. Gönderim başarısız olursa işaretlenmez; 10 dakika arayla en fazla 3 kez denenir ve hata denetim kaydına `E-posta gönderilemedi` olarak yazılır. Gönderim denetim kaydında `Günlük özet gönderildi` olarak görünür. **Kullanıcılar** ekranındaki **Günlük özeti bana gönder** düğmesi (Süper-yönetici) özeti yalnızca kendi adresinize anında gönderir; tasarımı denemek için kullanın; yanındaki **Önizle** bağlantısı aynı e-postayı göndermeden tarayıcıda açar.
+
+**Özeti herkese yeniden gönder (Süper-yönetici):** **Yönetim ▾ → Özeti herkese gönder**, o günün özetini e-posta adresi tanımlı ve hesabı açık **tüm kullanıcılara** (Ekip, Yönetici, Süper-yönetici) şimdi yeniden gönderir. Göndermeden önce kaç kişiye gideceği gösterilir ve onay istenir; işlem geri alınamaz ve denetim kaydına `Günlük özet herkese yeniden gönderildi` olarak yazılır. Bugünkü zamanlanmış gönderim henüz yapılmadıysa tekrar gitmez (çift e-posta olmaz). Hafta sonu ya da özetin gitmediği günlerde de çalışır; o günün hedef dönemini özetler.
 
 **Açılış tarihi:** Panel açıldığında rapor başlangıcı içinde bulunulan ayın 1'idir (arşivdeki ilk veri tarihi değil); bitiş, tamamlanmış son gündür. Ayın 1'inde veya son veri önceki aydaysa başlangıç, o son verinin ayının 1'i olur, böylece aralık boş kalmaz. Tarihleri yine elle ya da hızlı dönem listesinden değiştirebilirsiniz.
 

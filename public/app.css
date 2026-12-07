@@ -101,3 +101,5 @@ dialog{border-radius:22px;border:0;box-shadow:0 30px 70px -20px rgba(27,36,56,.4
 .poweredby{opacity:.9}
 @media(max-width:850px){.panel{padding:16px;border-radius:16px}nav button{padding:8px 14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.card:hover{transform:none}}
+
+.mix-controls{display:grid;grid-template-columns:1.3fr 1fr .7fr 1.3fr;gap:12px;margin:4px 0 14px}.mix-controls input{margin-top:6px}#mixTable{max-height:560px}@media(max-width:850px){.mix-controls{grid-template-columns:1fr 1fr}}
