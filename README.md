@@ -60,6 +60,8 @@ Eski sürüm (React/Vite) Vercel'de, verisi Supabase'te çalışıyordu. Yeni s�
 
 **Reklam payı (Reklamverenler / Markalar / Sektörler):** Bu görünümlerde **kanal dağılımı** tablosu (ilk 12) ve **pay değişimi** (önceki döneme göre en çok pay kazanan / kaybeden 5'er varlık) bulunur. Hücre değeri iki biçimde seçilebilir: *kanal içi pay* (reklamverenin o kanalın reklam süresindeki payı) veya *dağılım* (reklamverenin kendi süresinin kanallara bölünmesi). Pay %10'un altında 1 ondalıkla (%4,4), üstünde tam sayı gösterilir. Excel'de aynı veriyle **Kanal dağılımı** sayfası (ilk 30) eklenir.
 
+**Kanal × marka detayı:** Kanal dağılımı tablosunun üstündeki denetimlerle tablo genişletilir: **Ara** kutusu (marka / reklamveren / sektör adının bir bölümünü yazın; arama tüm kayıtlarda yapılır, yalnız ilk 12'de değil), **Kanal sütunları** (7 ana kanal + Diğer, **Tüm kanallar** ya da tek bir kanal; tek kanal seçilince satırlar o kanalda en çok reklam süresi olandan başlayarak sıralanır) ve **Satır sayısı** (12 / 30 / 100 / Tümü). Tablo kaydırılabilir; Excel dışa aktarımındaki "Kanal dağılımı" sayfası değişmedi (ilk 30, ana kanallar).
+
 **Reklamveren / Marka / Sektör görünümleri yalnızca GRP ve GRPxSEC gösterir:** doluluk kartı, doluluk grafiği, karşılaştırmadaki doluluk kartı ve saatlik doluluk seçeneği bu görünümlerde yoktur; trend grafiği GRP'nin dönemsel değişimini gösterir, sonuç tablosu GRP'ye göre sıralanır. Kanal dağılımı (pay) tablosu ve Excel dışa aktarımı değişmedi.
 
 **Boş kapasite:** sayfanın altındaki Boş Kapasite bölümü kaldırıldı; hesaplama Excel dışa aktarımındaki **Boş kapasite** sayfasında (Kanallar görünümü) duruyor.
