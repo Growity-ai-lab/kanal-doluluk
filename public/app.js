@@ -182,9 +182,10 @@ function computeMix(v,limit=12,o={}){let mode=o.cols||'main',q=String(o.q||'').t
  if(mode==='main'){cols=[...MAIN.filter(c=>v.channels.includes(c)),'Diğer'];colOf=c=>isMain(c)?c:'Diğer';let other=0;for(let [c,s] of bch){if(isMain(c))base.set(c,s);else other+=s;}base.set('Diğer',other);}
  else if(mode==='all'){cols=[...bch.keys()].filter(c=>v.channels.includes(c)).sort(orderChannels);colOf=c=>c;for(let [c,s] of bch)base.set(c,s);}
  else{let one=mode.slice(3);cols=[one];colOf=c=>c===one?c:null;base.set(one,bch.get(one)||0);}
- let ec=new Map();for(let [e,c,s] of v.entityChannels||[]){let col=colOf(c);if(col==null)continue;let k=e+'\u0001'+col;ec.set(k,(ec.get(k)||0)+s);}
- let ents=v.list.filter(x=>x.seconds>0&&(!q||String(x.name).toLocaleLowerCase('tr').includes(q))),rows=ents.map(x=>({name:x.name,total:x.seconds,share:x.share,cells:cols.map(c=>ec.get(x.name+'\u0001'+c)||0)}));
- if(mode.startsWith('ch:')){rows=rows.filter(r=>r.cells[0]>0).sort((a,b)=>b.cells[0]-a.cells[0]);}
+ let ec=new Map(),eg=new Map();for(let [e,c,s,g] of v.entityChannels||[]){let col=colOf(c);if(col==null)continue;let k=e+'\u0001'+col;ec.set(k,(ec.get(k)||0)+s);eg.set(k,(eg.get(k)||0)+(g||0));}
+ let ents=v.list.filter(x=>x.seconds>0&&(!q||String(x.name).toLocaleLowerCase('tr').includes(q))),rows=ents.map(x=>({name:x.name,total:x.seconds,share:x.share,grp:x.grp||0,cells:cols.map(c=>ec.get(x.name+'\u0001'+c)||0),gcells:cols.map(c=>eg.get(x.name+'\u0001'+c)||0)}));
+ if(mode.startsWith('ch:')){let k=o.metric==='grp'?'gcells':'cells';rows=rows.filter(r=>r.cells[0]>0).sort((a,b)=>b[k][0]-a[k][0]);}
+ else if(o.metric==='grp')rows.sort((a,b)=>b.grp-a.grp);
  return {cols,base,rows:rows.slice(0,limit),found:rows.length};}
 function shareMoves(v){if(!v.cmp)return null;let cur=new Map(v.list.map(x=>[x.name,x.share])),prev=new Map(v.cmp.list.map(x=>[x.name,x.share])),all=[...new Set([...cur.keys(),...prev.keys()])].map(n=>({name:n,now:cur.get(n)||0,prev:prev.get(n)||0})).map(x=>({...x,d:(x.now-x.prev)*100}));
  return {up:all.filter(x=>x.d>=0.1).sort((a,b)=>b.d-a.d).slice(0,5),down:all.filter(x=>x.d<=-0.1).sort((a,b)=>a.d-b.d).slice(0,5)};}
@@ -193,12 +194,13 @@ function renderMix(v){let panel=$('mixPanel');panel.classList.toggle('hidden',vi
  let mv=shareMoves(v),li=(a,cls)=>a.length?'<ul class="moves">'+a.map(x=>'<li><b>'+esc(x.name)+'</b><span>'+pctShare(x.prev)+' → '+pctShare(x.now)+' <em class="'+cls+'">'+(x.d>0?'▲ +':'▼ −')+puan1(x.d)+' puan</em></span></li>').join('')+'</ul>':'<p class="sub">Belirgin değişim yok.</p>';
  $('mixMoves').innerHTML=mv?'<div class="mix-moves"><div><h3>En çok pay kazanan</h3>'+li(mv.up,'up')+'</div><div><h3>En çok pay kaybeden</h3>'+li(mv.down,'down')+'</div></div>':'<p class="sub">Pay değişimi için karşılaştırmayı açın (Karşılaştır → Önceki dönem).</p>';
  let sel=$('mixCols'),opts='<option value="main">7 ana kanal + Diğer</option><option value="all">Tüm kanallar</option>'+[...v.channels].sort(orderChannels).map(c=>'<option value="ch:'+esc(c)+'">Yalnız '+esc(c)+' (kanalda en çok)</option>').join(''),cur=sel.value;if(sel.dataset.sig!==opts){sel.innerHTML=opts;sel.dataset.sig=opts;}sel.value=[...sel.options].some(o=>o.value===cur)?cur:'main';
- $('mixQ').placeholder=nm+' ara…';let lim=Number($('mixRows').value)||12,m=computeMix(v,lim,{cols:sel.value,q:$('mixQ').value});
+ $('mixQ').placeholder=nm+' ara…';let lim=Number($('mixRows').value)||12,m=computeMix(v,lim,{cols:sel.value,q:$('mixQ').value,metric:$('mixMode').value});
  $('mixNote').textContent=m.rows.length?(m.found>m.rows.length?m.found+' sonuçtan ilk '+m.rows.length+' gösteriliyor.':m.rows.length+' sonuç.'):'';
  if(!m.rows.length){$('mixTable').innerHTML='<div class="empty">'+($('mixQ').value?'Aramaya uyan kayıt yok.':'Bu filtrelerde veri yok.')+'</div>';return;}
- let mode=$('mixMode').value,val=(r,i)=>mode==='row'?(r.total?r.cells[i]/r.total:0):(m.base.get(m.cols[i])?r.cells[i]/m.base.get(m.cols[i]):0),mx=Math.max(...m.rows.flatMap(r=>m.cols.map((c,i)=>val(r,i))),0.0001);
- let cell=(r,i)=>{let x=val(r,i),t=x/mx,sec=r.cells[i];return '<td class="heat-cell" style="'+(sec?'background:rgba(49,93,234,'+(0.06+0.8*t).toFixed(2)+');color:'+(t>0.55?'#fff':'#172642'):'')+'" title="'+esc(r.name+' · '+m.cols[i])+': '+fmt(sec)+' sn">'+(sec?pctShare(x):'—')+'</td>';};
- $('mixTable').innerHTML='<table><thead><tr><th>'+nm+'</th>'+m.cols.map(c=>'<th>'+esc(c)+'</th>').join('')+'<th>'+(mode==='row'?'Toplam sn':'Tüm kanallar')+'</th></tr></thead><tbody>'+m.rows.map(r=>'<tr><td class="matrix-label">'+esc(r.name)+'</td>'+m.cols.map((c,i)=>cell(r,i)).join('')+'<td class="heat-cell" style="background:#f1f5f9;color:#172642">'+(mode==='row'?fmt(r.total):pctShare(r.share))+'</td></tr>').join('')+'</tbody></table>';}
+ let mode=$('mixMode').value;if(mode==='grp'&&!v.hasGrp){$('mixTable').innerHTML='<div class="empty">Bu dönemin kayıtlarında GRP verisi yok; dosyayı yeniden yükleyin.</div>';return;}
+ let val=(r,i)=>mode==='grp'?r.gcells[i]:mode==='row'?(r.total?r.cells[i]/r.total:0):(m.base.get(m.cols[i])?r.cells[i]/m.base.get(m.cols[i]):0),mx=Math.max(...m.rows.flatMap(r=>m.cols.map((c,i)=>val(r,i))),0.0001);
+ let cell=(r,i)=>{let x=val(r,i),t=x/mx,sec=r.cells[i];let rgb=mode==='grp'?'226,33,95':'49,93,234';return '<td class="heat-cell" style="'+(sec?'background:rgba('+rgb+','+(0.06+0.8*t).toFixed(2)+');color:'+(t>0.55?'#fff':'#172642'):'')+'" title="'+esc(r.name+' · '+m.cols[i])+': '+fmt(sec)+' sn'+(mode==='grp'?' · GRP '+num1(r.gcells[i]):'')+'">'+(sec?(mode==='grp'?num1(x):pctShare(x)):'—')+'</td>';};
+ $('mixTable').innerHTML='<table><thead><tr><th>'+nm+'</th>'+m.cols.map(c=>'<th>'+esc(c)+'</th>').join('')+'<th>'+(mode==='row'?'Toplam sn':mode==='grp'?'Toplam GRP':'Tüm kanallar')+'</th></tr></thead><tbody>'+m.rows.map(r=>'<tr><td class="matrix-label">'+esc(r.name)+'</td>'+m.cols.map((c,i)=>cell(r,i)).join('')+'<td class="heat-cell" style="background:#f1f5f9;color:#172642">'+(mode==='row'?fmt(r.total):mode==='grp'?num1(r.grp):pctShare(r.share))+'</td></tr>').join('')+'</tbody></table>';}
 for(let id of ['mixMode','mixCols','mixRows'])$(id).onchange=()=>{if(current)renderMix(current);};$('mixQ').addEventListener('input',()=>{if(current)renderMix(current);});
 
 // Boş kapasite: kapasite (saat × 720 sn) − yayınlanan süre; yalnız kapsamı olan kanal-günler. Saat dilimi: OPT <18, Erken PT 18–20, PT 20–24, Geç PT 24–26.

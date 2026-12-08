@@ -28,10 +28,10 @@ function analyze(rows,f,coverage,rules,verified){
  let len=b-a,dur=duration!=null?duration:len,g=grp==null?0:(Number(grp)||0),gx=grpx!=null?(Number(grpx)||0):g*dur;if(grp!=null||grpx!=null)hasGrp=true;let gp=g*seconds/len,gxp=gx*seconds/len;
  matched++;included+=seconds;grpTotal+=gp;grpxTotal+=gxp;let p=period(d,f.granularity);add(periods,p,seconds,1,gp,gxp);add(byChannel,c,seconds,1,gp,gxp);add(matrix,c+'|'+p,seconds,1,gp,gxp);
  for(let[h,amt]of parts){let hk=c+'|'+h;if(!hourly.has(hk))hourly.set(hk,init());let x=hourly.get(hk);x.seconds+=amt;x.grp+=g*amt/len;x.grpx+=gx*amt/len;}
- let entity=f.view==='sector'?main:f.view==='firm'?firm:f.view==='brand'?brand:c;add(entities,entity,seconds,1,gp,gxp);if(f.view!=='channel'){let ek=entity+'\u0001'+c;ec.set(ek,(ec.get(ek)||0)+seconds);}
+ let entity=f.view==='sector'?main:f.view==='firm'?firm:f.view==='brand'?brand:c;add(entities,entity,seconds,1,gp,gxp);if(f.view!=='channel'){let ek=entity+'\u0001'+c;let cu=ec.get(ek)||[0,0];ec.set(ek,[cu[0]+seconds,cu[1]+gp]);}
  }
  let list=[...entities].map(([name,v])=>({name,...v,capacity:f.view==='channel'?(byChannel.get(name)?.capacity||0):cap,share:baseTotal?v.seconds/baseTotal:0})).sort((a,b)=>f.view==='channel'?orderChannels(a.name,b.name):b.seconds-a.seconds);
- return {channels,periods:[...periods].sort().map(([name,v])=>({name,...v})),list,matrix:[...matrix].map(([key,v])=>({key,...v})),hourly:[...hourly].map(([key,v])=>({key,...v})),hours:hoursList,capacity:cap,included,matched,grp:grpTotal,grpx:grpxTotal,hasGrp,reviewSeconds,excludedSeconds,invalid,after,missing,unverified,baseTotal,baseByChannel:[...baseByChannel],entityChannels:[...ec].map(([k,s])=>{let i=k.indexOf('\u0001');return [k.slice(0,i),k.slice(i+1),s];})};
+ return {channels,periods:[...periods].sort().map(([name,v])=>({name,...v})),list,matrix:[...matrix].map(([key,v])=>({key,...v})),hourly:[...hourly].map(([key,v])=>({key,...v})),hours:hoursList,capacity:cap,included,matched,grp:grpTotal,grpx:grpxTotal,hasGrp,reviewSeconds,excludedSeconds,invalid,after,missing,unverified,baseTotal,baseByChannel:[...baseByChannel],entityChannels:[...ec].map(([k,sg])=>{let i=k.indexOf('\u0001');return [k.slice(0,i),k.slice(i+1),sg[0],sg[1]];})};
 }
 // ---- Tarih ve donem yardimcilari (saf; testlenebilir)
 function addDays(d,n){let t=new Date(d+'T12:00:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10);}
